@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PBP Time Clock</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PBP Clock">
+<meta name="application-name" content="PBP Clock">
+<meta name="theme-color" content="#07090c">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #07090c;
+    color: #eef2f6;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    position: fixed;
+    inset: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  #frame-wrap {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    right: env(safe-area-inset-right, 0px);
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: env(safe-area-inset-left, 0px);
+    background: #07090c;
+  }
+  #app {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #07090c;
+    color-scheme: dark;
+  }
+  #splash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #07090c;
+    transition: opacity .35s ease;
+    pointer-events: none;
+  }
+  #splash.gone { opacity: 0; }
+  #splash img { width: 132px; height: 132px; border-radius: 50%; }
+  #splash .kicker { letter-spacing: .2em; text-transform: uppercase; color: #e2bd69; font-size: 11px; font-weight: 700; margin: 0; }
+  #splash .sub { color: #9fb0c2; font-size: 14px; margin: 0; }
+  #fallback {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    text-align: center;
+    font-size: 13px;
+    color: #9fb0c2;
+    z-index: 3;
+  }
+  #fallback[hidden] { display: none; }
+  #fallback a { color: #e2bd69; font-weight: 600; }
+  noscript .ns {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #07090c; color: #eef2f6; text-align: center; padding: 24px; z-index: 4;
+  }
+  noscript a { color: #e2bd69; }
+</style>
+</head>
+<body>
+<div id="frame-wrap">
+  <iframe id="app" title="PBP Time Clock" src="https://script.google.com/macros/s/AKfycbyKygVErYfL4Y07dmiL4JfyThhmSeuouBEVTP0MfyQE65ofNSvkN2CziYutQNgI2Gdvug/exec?view=clock"
+    allow="geolocation *; camera *; microphone *; fullscreen *; clipboard-read *; clipboard-write *; web-share *; autoplay *"
+    referrerpolicy="origin"></iframe>
+  <div id="splash" aria-hidden="true">
+    <img src="icon-192.png" alt="">
+    <p class="kicker">Precision Build Pros</p>
+    <p class="sub">Loading Time Clock&hellip;</p>
+  </div>
+</div>
+<p id="fallback" hidden>Clock not loading? <a id="fallback-link" href="https://script.google.com/macros/s/AKfycbyKygVErYfL4Y07dmiL4JfyThhmSeuouBEVTP0MfyQE65ofNSvkN2CziYutQNgI2Gdvug/exec?view=clock">Open the Time Clock directly</a></p>
+<noscript><div class="ns"><p>JavaScript is needed for the Time Clock.<br><a href="https://script.google.com/macros/s/AKfycbyKygVErYfL4Y07dmiL4JfyThhmSeuouBEVTP0MfyQE65ofNSvkN2CziYutQNgI2Gdvug/exec?view=clock">Open the Time Clock directly</a></p></div></noscript>
+<script>
+(function () {
+  var frame = document.getElementById('app');
+  var splash = document.getElementById('splash');
+  var fallback = document.getElementById('fallback');
+  var loaded = false;
+  function hideSplash() { splash.classList.add('gone'); setTimeout(function () { splash.style.display = 'none'; }, 400); }
+  frame.addEventListener('load', function () { loaded = true; hideSplash(); });
+  frame.addEventListener('error', function () { hideSplash(); fallback.hidden = false; });
+  // Cross-origin frames give no readable signal when blocked, so offer the direct link after a slow load.
+  setTimeout(function () { if (!loaded) { hideSplash(); fallback.hidden = false; } }, 15000);
+  setTimeout(hideSplash, 6000);
+  // If the connection comes back after being offline, reload the clock.
+  window.addEventListener('online', function () { try { frame.src = frame.src; } catch (e) {} });
+})();
+</script>
+</body>
+</html>
